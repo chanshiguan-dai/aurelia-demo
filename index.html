@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Aurelia Bank · 权益服务原型</title>
+  <style>
+/* Offline utility styles and base reset. */
+*,*::before,*::after{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}
+html{line-height:1.5;-webkit-text-size-adjust:100%}
+h1,h2,h3,h4,p{margin:0;font-size:inherit;font-weight:inherit}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit;margin:0;padding:0;background:transparent}
+button{cursor:pointer;-webkit-appearance:button;text-transform:none}
+button:disabled{cursor:default}
+svg,img{display:block;vertical-align:middle}
+img{max-width:100%;height:auto}
+
+.-bottom-2{bottom:-0.5rem}
+.-mt-8{margin-top:-2rem}
+.-right-2{right:-0.5rem}
+.-right-8{right:-2rem}
+.-top-1{top:-0.25rem}
+.-top-10{top:-2.5rem}
+.-top-2{top:-0.5rem}
+.-translate-x-1\/2{transform:translateX(-50%)}
+.absolute{position:absolute}
+.aspect-\[1\.586\/1\]{aspect-ratio:1.586/1}
+.backdrop-blur{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.backdrop-blur-sm{backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.bg-\[\#1f2329\]\/50{background-color:rgba(31,35,41,0.5)}
+.bg-\[\#1f2329\]\/92{background-color:rgba(31,35,41,0.92)}
+.bg-\[\#1f2937\]{background-color:#1f2937}
+.bg-\[\#22c55e\]{background-color:#22c55e}
+.bg-\[\#b58b63\]{background-color:#b58b63}
+.bg-\[\#e12d39\]{background-color:#e12d39}
+.bg-\[\#f2f3f5\]{background-color:#f2f3f5}
+.bg-\[\#f3f4f6\]{background-color:#f3f4f6}
+.bg-\[\#f7f8fa\]{background-color:#f7f8fa}
+.bg-\[\#fff5eb\]{background-color:#fff5eb}
+.bg-amber-100{background-color:#fef3c7}
+.bg-amber-300{background-color:#fcd34d}
+.bg-amber-300\/95{background-color:rgba(252,211,77,0.95)}
+.bg-amber-50{background-color:#fffbeb}
+.bg-black\/20{background-color:rgba(0,0,0,0.2)}
+.bg-black\/45{background-color:rgba(0,0,0,0.45)}
+.bg-blue-200{background-color:#bfdbfe}
+.bg-blue-300{background-color:#93c5fd}
+.bg-gradient-to-br{--grad-from:transparent;--grad-to:transparent;--grad-stops:var(--grad-to);background-image:linear-gradient(to bottom right,var(--grad-from),var(--grad-stops))}
+.bg-gradient-to-r{--grad-from:transparent;--grad-to:transparent;--grad-stops:var(--grad-to);background-image:linear-gradient(to right,var(--grad-from),var(--grad-stops))}
+.bg-gray-100{background-color:#f3f4f6}
+.bg-gray-200{background-color:#e5e7eb}
+.bg-gray-50{background-color:#f9fafb}
+.bg-purple-400{background-color:#c084fc}
+.bg-red-50\/70{background-color:rgba(254,242,242,0.7)}
+.bg-white{background-color:#fff}
+.bg-white\/15{background-color:rgba(255,255,255,0.15)}
+.bg-white\/20{background-color:rgba(255,255,255,0.2)}
+.bg-white\/25{background-color:rgba(255,255,255,0.25)}
+.bg-white\/60{background-color:rgba(255,255,255,0.6)}
+.bg-white\/70{background-color:rgba(255,255,255,0.7)}
+.bg-white\/75{background-color:rgba(255,255,255,0.75)}
+.bg-white\/80{background-color:rgba(255,255,255,0.8)}
+.bg-white\/95{background-color:rgba(255,255,255,0.95)}
+.border{border-width:1px}
+.border-\[\#1f2329\]\/50{border-color:rgba(31,35,41,0.5)}
+.border-\[\#c9a985\]{border-color:#c9a985}
+.border-\[\#ffedd5\]{border-color:#ffedd5}
+.border-amber-100{border-color:#fef3c7}
+.border-amber-200{border-color:#fde68a}
+.border-b{border-bottom-width:1px}
+.border-black\/5{border-color:rgba(0,0,0,0.05)}
+.border-black\/\[0\.03\]{border-color:rgba(0,0,0,0.03)}
+.border-blue-100{border-color:#dbeafe}
+.border-gray-100{border-color:#f3f4f6}
+.border-indigo-100{border-color:#e0e7ff}
+.border-t{border-top-width:1px}
+.border-white{border-color:#fff}
+.border-white\/25{border-color:rgba(255,255,255,0.25)}
+.border-white\/40{border-color:rgba(255,255,255,0.4)}
+.border-white\/80{border-color:rgba(255,255,255,0.8)}
+.bottom-1{bottom:0.25rem}
+.bottom-2\.5{bottom:0.625rem}
+.bottom-24{bottom:6rem}
+.cursor-not-allowed{cursor:not-allowed}
+.cursor-pointer{cursor:pointer}
+.drop-shadow{filter:drop-shadow(0 1px 2px rgb(0 0 0/.1))}
+.drop-shadow-sm{filter:drop-shadow(0 1px 1px rgb(0 0 0/.05))}
+.duration-300{transition-duration:.3s}
+.fixed{position:fixed}
+.flex{display:flex}
+.flex-1{flex:1 1 0%}
+.flex-col{flex-direction:column}
+.font-black{font-weight:900}
+.font-bold{font-weight:700}
+.font-extrabold{font-weight:800}
+.font-medium{font-weight:500}
+.font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+.font-normal{font-weight:400}
+.font-semibold{font-weight:600}
+.from-\[\#0f172a\]{--grad-from:#0f172a}
+.from-\[\#1e293b\]{--grad-from:#1e293b}
+.from-\[\#1e3a8a\]{--grad-from:#1e3a8a}
+.from-\[\#4f46e5\]{--grad-from:#4f46e5}
+.from-\[\#60a5fa\]{--grad-from:#60a5fa}
+.from-\[\#b91c1c\]{--grad-from:#b91c1c}
+.from-\[\#d97706\]{--grad-from:#d97706}
+.from-\[\#dbeafe\]{--grad-from:#dbeafe}
+.from-\[\#e0e7ff\]{--grad-from:#e0e7ff}
+.from-\[\#e2e8f0\]{--grad-from:#e2e8f0}
+.from-\[\#f59e0b\]{--grad-from:#f59e0b}
+.from-\[\#fef3c7\]{--grad-from:#fef3c7}
+.from-\[\#ffedd5\]{--grad-from:#ffedd5}
+.from-red-500{--grad-from:#ef4444}
+.gap-0\.5{gap:0.125rem}
+.gap-1{gap:0.25rem}
+.gap-1\.5{gap:0.375rem}
+.gap-2{gap:0.5rem}
+.gap-2\.5{gap:0.625rem}
+.gap-24{gap:6rem}
+.gap-3{gap:0.75rem}
+.gap-y-3{row-gap:0.75rem}
+.gap-y-4{row-gap:1rem}
+.gap-y-5{row-gap:1.25rem}
+.grid{display:grid}
+.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.h-1{height:0.25rem}
+.h-1\.5{height:0.375rem}
+.h-11{height:2.75rem}
+.h-14{height:3.5rem}
+.h-2{height:0.5rem}
+.h-24{height:6rem}
+.h-3{height:0.75rem}
+.h-3\.5{height:0.875rem}
+.h-4{height:1rem}
+.h-4\.5{height:1.125rem}
+.h-5{height:1.25rem}
+.h-5\.5{height:1.375rem}
+.h-52{height:13rem}
+.h-6{height:1.5rem}
+.h-7{height:1.75rem}
+.h-8{height:2rem}
+.h-\[18px\]{height:18px}
+.h-\[1px\]{height:1px}
+.h-\[74px\]{height:74px}
+.h-full{height:100%}
+.hidden{display:none!important}
+.inline-flex{display:inline-flex}
+.inset-0{inset:0rem}
+.inset-x-0{left:0rem;right:0rem}
+.inset-y-0{top:0rem;bottom:0rem}
+.italic{font-style:italic}
+.items-center{align-items:center}
+.items-end{align-items:flex-end}
+.items-start{align-items:flex-start}
+.justify-between{justify-content:space-between}
+.justify-center{justify-content:center}
+.justify-end{justify-content:flex-end}
+.leading-none{line-height:1}
+.leading-relaxed{line-height:1.625}
+.leading-snug{line-height:1.375}
+.leading-tight{line-height:1.25}
+.left-1\.5{left:0.375rem}
+.left-1\/2{left:50%}
+.left-1\/3{left:33.3333%}
+.max-h-\[82vh\]{max-height:82vh}
+.max-w-\[330px\]{max-width:330px}
+.max-w-\[430px\]{max-width:430px}
+.max-w-\[66px\]{max-width:66px}
+.max-w-\[90vw\]{max-width:90vw}
+.mb-0\.5{margin-bottom:0.125rem}
+.mb-1{margin-bottom:0.25rem}
+.mb-3{margin-bottom:0.75rem}
+.mb-4{margin-bottom:1rem}
+.min-h-full{min-height:100%}
+.min-w-0{min-width:0rem}
+.min-w-\[150px\]{min-width:150px}
+.min-w-\[162px\]{min-width:162px}
+.min-w-\[20px\]{min-width:20px}
+.mt-0\.5{margin-top:0.125rem}
+.mt-1{margin-top:0.25rem}
+.mt-1\.5{margin-top:0.375rem}
+.mt-2{margin-top:0.5rem}
+.mt-3{margin-top:0.75rem}
+.mt-4{margin-top:1rem}
+.mt-5{margin-top:1.25rem}
+.mt-6{margin-top:1.5rem}
+.mt-9{margin-top:2.25rem}
+.opacity-10{opacity:0.1}
+.opacity-80{opacity:0.8}
+.opacity-85{opacity:0.85}
+.opacity-90{opacity:0.9}
+.overflow-hidden{overflow:hidden}
+.overflow-x-auto{overflow-x:auto}
+.overflow-y-auto{overflow-y:auto}
+.p-0{padding:0rem}
+.p-1{padding:0.25rem}
+.p-1\.5{padding:0.375rem}
+.p-3{padding:0.75rem}
+.p-3\.5{padding:0.875rem}
+.p-4{padding:1rem}
+.p-5{padding:1.25rem}
+.p-\[1\.5px\]{padding:1.5px}
+.pb-1{padding-bottom:0.25rem}
+.pb-10{padding-bottom:2.5rem}
+.pb-12{padding-bottom:3rem}
+.pb-3{padding-bottom:0.75rem}
+.pb-5{padding-bottom:1.25rem}
+.pb-6{padding-bottom:1.5rem}
+.pb-8{padding-bottom:2rem}
+.pointer-events-none{pointer-events:none}
+.pr-1{padding-right:0.25rem}
+.pr-2{padding-right:0.5rem}
+.pr-6{padding-right:1.5rem}
+.pt-2{padding-top:0.5rem}
+.pt-2\.5{padding-top:0.625rem}
+.pt-3\.5{padding-top:0.875rem}
+.pt-5{padding-top:1.25rem}
+.pt-7{padding-top:1.75rem}
+.px-0\.5{padding-left:0.125rem;padding-right:0.125rem}
+.px-1{padding-left:0.25rem;padding-right:0.25rem}
+.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}
+.px-10{padding-left:2.5rem;padding-right:2.5rem}
+.px-2{padding-left:0.5rem;padding-right:0.5rem}
+.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}
+.px-3{padding-left:0.75rem;padding-right:0.75rem}
+.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}
+.px-4{padding-left:1rem;padding-right:1rem}
+.px-5{padding-left:1.25rem;padding-right:1.25rem}
+.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}
+.py-1{padding-top:0.25rem;padding-bottom:0.25rem}
+.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}
+.py-10{padding-top:2.5rem;padding-bottom:2.5rem}
+.py-2{padding-top:0.5rem;padding-bottom:0.5rem}
+.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}
+.py-3{padding-top:0.75rem;padding-bottom:0.75rem}
+.py-4{padding-top:1rem;padding-bottom:1rem}
+.relative{position:relative}
+.right-1{right:0.25rem}
+.right-1\.5{right:0.375rem}
+.right-1\/3{right:33.3333%}
+.right-3{right:0.75rem}
+.rotate-3{transform:rotate(3deg)}
+.rotate-\[-12deg\]{transform:rotate(-12deg)}
+.rounded{border-radius:.25rem}
+.rounded-2xl{border-radius:1rem}
+.rounded-3xl{border-radius:1.5rem}
+.rounded-\[1\.5px\]{border-radius:1.5px}
+.rounded-\[3px\]{border-radius:3px}
+.rounded-full{border-radius:9999px}
+.rounded-lg{border-radius:.5rem}
+.rounded-md{border-radius:.375rem}
+.rounded-r{border-top-right-radius:.25rem;border-bottom-right-radius:.25rem}
+.rounded-t-3xl{border-top-left-radius:1.5rem;border-top-right-radius:1.5rem}
+.rounded-xl{border-radius:.75rem}
+.select-none{user-select:none}
+.shadow{box-shadow:0 1px 3px rgb(0 0 0/.1),0 1px 2px -1px rgb(0 0 0/.1)}
+.shadow-2xl{box-shadow:0 25px 50px -12px rgb(0 0 0/.25)}
+.shadow-inner{box-shadow:inset 0 2px 4px rgb(0 0 0/.05)}
+.shadow-lg{box-shadow:0 10px 15px -3px rgb(0 0 0/.1),0 4px 6px -4px rgb(0 0 0/.1)}
+.shadow-sm{box-shadow:0 1px 2px rgb(0 0 0/.05)}
+.shrink-0{flex-shrink:0}
+.space-y-2\.5 > :not([hidden])~:not([hidden]){margin-top:0.625rem}
+.space-y-3 > :not([hidden])~:not([hidden]){margin-top:0.75rem}
+.space-y-3\.5 > :not([hidden])~:not([hidden]){margin-top:0.875rem}
+.text-\[\#1d4ed8\]{color:#1d4ed8}
+.text-\[\#1e40af\]{color:#1e40af}
+.text-\[\#1f2329\]{color:#1f2329}
+.text-\[\#2563eb\]{color:#2563eb}
+.text-\[\#3b82f6\]{color:#3b82f6}
+.text-\[\#3d2c19\]{color:#3d2c19}
+.text-\[\#4a2e12\]{color:#4a2e12}
+.text-\[\#4e5969\]{color:#4e5969}
+.text-\[\#4f46e5\]{color:#4f46e5}
+.text-\[\#5c3d1e\]{color:#5c3d1e}
+.text-\[\#6b7280\]{color:#6b7280}
+.text-\[\#78350f\]{color:#78350f}
+.text-\[\#86909c\]{color:#86909c}
+.text-\[\#9a3412\]{color:#9a3412}
+.text-\[\#b45309\]{color:#b45309}
+.text-\[\#b58b63\]{color:#b58b63}
+.text-\[\#b88a63\]{color:#b88a63}
+.text-\[\#c2410c\]{color:#c2410c}
+.text-\[\#c9cdd4\]{color:#c9cdd4}
+.text-\[\#d97706\]{color:#d97706}
+.text-\[\#e12d39\]{color:#e12d39}
+.text-\[10\.5px\]{font-size:10.5px}
+.text-\[10px\]{font-size:10px}
+.text-\[11\.5px\]{font-size:11.5px}
+.text-\[11px\]{font-size:11px}
+.text-\[12\.5px\]{font-size:12.5px}
+.text-\[12px\]{font-size:12px}
+.text-\[13\.5px\]{font-size:13.5px}
+.text-\[13px\]{font-size:13px}
+.text-\[14px\]{font-size:14px}
+.text-\[15px\]{font-size:15px}
+.text-\[16px\]{font-size:16px}
+.text-\[17px\]{font-size:17px}
+.text-\[18px\]{font-size:18px}
+.text-\[22px\]{font-size:22px}
+.text-\[24px\]{font-size:24px}
+.text-\[26px\]{font-size:26px}
+.text-\[30px\]{font-size:30px}
+.text-\[32px\]{font-size:32px}
+.text-\[36px\]{font-size:36px}
+.text-\[9\.5px\]{font-size:9.5px}
+.text-\[9px\]{font-size:9px}
+.text-\[clamp\(10px\,3\.1vw\,13px\)\]{font-size:clamp(10px,3.1vw,13px)}
+.text-amber-200\/90{color:rgba(253,230,138,0.9)}
+.text-amber-300{color:#fcd34d}
+.text-amber-700{color:#b45309}
+.text-amber-800{color:#92400e}
+.text-amber-900{color:#78350f}
+.text-amber-950{color:#451a03}
+.text-center{text-align:center}
+.text-gray-400{color:#9ca3af}
+.text-gray-600{color:#4b5563}
+.text-left{text-align:left}
+.text-right{text-align:right}
+.text-white{color:#fff}
+.text-white\/60{color:rgba(255,255,255,0.6)}
+.text-white\/90{color:rgba(255,255,255,0.9)}
+.text-white\/95{color:rgba(255,255,255,0.95)}
+.to-\[\#334155\]{--grad-to:#334155}
+.to-\[\#38bdf8\]{--grad-to:#38bdf8}
+.to-\[\#94a3b8\]{--grad-to:#94a3b8}
+.to-\[\#a5b4fc\]{--grad-to:#a5b4fc}
+.to-\[\#bae6fd\]{--grad-to:#bae6fd}
+.to-\[\#bfdbfe\]{--grad-to:#bfdbfe}
+.to-\[\#eff6ff\]{--grad-to:#eff6ff}
+.to-\[\#f1f5f9\]{--grad-to:#f1f5f9}
+.to-\[\#f59e0b\]{--grad-to:#f59e0b}
+.to-\[\#f87171\]{--grad-to:#f87171}
+.to-\[\#fde68a\]{--grad-to:#fde68a}
+.to-\[\#fde68a\]\/60{--grad-to:rgba(253,230,138,0.6)}
+.to-\[\#fef3c7\]{--grad-to:#fef3c7}
+.to-amber-500{--grad-to:#f59e0b}
+.top-1\/2{top:50%}
+.top-3{top:0.75rem}
+.tracking-\[0\.04em\]{letter-spacing:0.04em}
+.tracking-\[0\.14em\]{letter-spacing:0.14em}
+.tracking-\[0\.2em\]{letter-spacing:0.2em}
+.tracking-tight{letter-spacing:-.025em}
+.tracking-wide{letter-spacing:.025em}
+.tracking-wider{letter-spacing:.05em}
+.tracking-widest{letter-spacing:.1em}
+.transition{transition:color,background-color,border-color,opacity,transform,box-shadow .15s ease}
+.transition-all{transition:all .15s ease}
+.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uppercase{text-transform:uppercase}
+.via-\[\#1e293b\]{--grad-stops:#1e293b,var(--grad-to)}
+.via-\[\#2563eb\]{--grad-stops:#2563eb,var(--grad-to)}
+.via-\[\#6366f1\]{--grad-stops:#6366f1,var(--grad-to)}
+.via-\[\#7dd3fc\]{--grad-stops:#7dd3fc,var(--grad-to)}
+.via-\[\#dc2626\]{--grad-stops:#dc2626,var(--grad-to)}
+.via-\[\#eff6ff\]{--grad-stops:#eff6ff,var(--grad-to)}
+.via-\[\#f59e0b\]{--grad-stops:#f59e0b,var(--grad-to)}
+.via-\[\#fbbf24\]{--grad-stops:#fbbf24,var(--grad-to)}
+.via-\[\#fffbeb\]{--grad-stops:#fffbeb,var(--grad-to)}
+.w-1\.5{width:0.375rem}
+.w-10{width:2.5rem}
+.w-11{width:2.75rem}
+.w-14{width:3.5rem}
+.w-2{width:0.5rem}
+.w-24{width:6rem}
+.w-3\.5{width:0.875rem}
+.w-4{width:1rem}
+.w-4\.5{width:1.125rem}
+.w-5{width:1.25rem}
+.w-5\.5{width:1.375rem}
+.w-52{width:13rem}
+.w-6{width:1.5rem}
+.w-7{width:1.75rem}
+.w-8{width:2rem}
+.w-\[1px\]{width:1px}
+.w-\[2px\]{width:2px}
+.w-\[74px\]{width:74px}
+.w-\[85\%\]{width:85%}
+.w-\[88\%\]{width:88%}
+.w-full{width:100%}
+.whitespace-nowrap{white-space:nowrap}
+.z-10{z-index:10}
+.z-20{z-index:20}
+.z-50{z-index:50}
+.z-\[60\]{z-index:60}
+.active\:scale-95:active{transform:scale(0.95)}
+.active\:scale-\[0\.98\]:active{transform:scale(0.98)}
+.disabled\:opacity-30:disabled{opacity:0.3}
+.hover\:bg-\[\#e5e6eb\]:hover{background-color:#e5e6eb}
+.hover\:bg-\[\#ffedd5\]\/60:hover{background-color:rgba(255,237,213,0.6)}
+.hover\:bg-\[\#fffaf2\]:hover{background-color:#fffaf2}
+.hover\:bg-black\/5:hover{background-color:rgba(0,0,0,0.05)}
+.hover\:bg-gray-200:hover{background-color:#e5e7eb}
+.hover\:bg-gray-50:hover{background-color:#f9fafb}
+.hover\:bg-red-700:hover{background-color:#b91c1c}
+.hover\:bg-white:hover{background-color:#fff}
+.hover\:opacity-80:hover{opacity:0.8}
+.hover\:opacity-90:hover{opacity:0.9}
+.hover\:text-\[\#4e5969\]:hover{color:#4e5969}
+@media(min-width:640px){.sm\:items-center{align-items:center}}
+@media(min-width:640px){.sm\:p-4{padding:1rem}}
+@media(min-width:640px){.sm\:rounded-3xl{border-radius:1.5rem}}
+
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", sans-serif;
+      background: #e9edf2;
+      color: #1f2329;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .phone-shell {
+      width: 100%;
+      max-width: 430px;
+      height:100vh; height:100dvh; min-height:0;
+      background: #f5f6f8;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 48px rgba(15, 23, 42, 0.14);
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 520px) {
+      body {
+        padding: 20px 0;
+      }
+      .phone-shell {
+        min-height:0; height:calc(100dvh - 40px);
+        max-height: 890px;
+        border-radius: 34px;
+        overflow: hidden;
+        border: 1px solid rgba(15, 23, 42, 0.08);
+      }
+    }
+
+    .app-scroll {
+      flex: 1; min-height:0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth;
+    }
+
+    .app-scroll::-webkit-scrollbar {
+      width: 0;
+      height: 0;
+    }
+
+    /* Hide scrollbar for horizontal carousels */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Champagne gold header for Benefits Center */
+    .gold-silk-bg {
+      background:
+        radial-gradient(120% 90% at 85% 20%, rgba(255, 245, 224, 0.95) 0%, rgba(226, 198, 146, 0.45) 45%, transparent 72%),
+        linear-gradient(135deg, #f3e4c6 0%, #dfc08d 38%, #f4e6cc 70%, #d2ab6e 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .gold-silk-bg::before {
+      content: "";
+      position: absolute;
+      inset: -40% -20%;
+      background:
+        repeating-radial-gradient(circle at 25% 110%, rgba(255,255,255,0.28) 0px, rgba(255,255,255,0.28) 2px, transparent 3px, transparent 22px);
+      transform: rotate(-10deg);
+      pointer-events: none;
+    }
+
+    /* Cream curve header for Card Benefits */
+    .card-benefits-bg {
+      background:
+        radial-gradient(110% 60% at 50% 0%, #fffaf2 0%, #f9efe1 55%, #ffffff 100%);
+    }
+
+    /* Ribbon badge "新" */
+    .ribbon-new {
+      position: absolute;
+      top: 0;
+      right: 12px;
+      background: #e12d39;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 5px 5px;
+      line-height: 1.1;
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+    }
+
+    /* Obsidian fictional credit card */
+    .demo-card-dark {
+      background:
+        radial-gradient(85% 110% at 15% 15%, rgba(255, 255, 255, 0.14) 0%, transparent 55%),
+        radial-gradient(90% 90% at 88% 82%, rgba(212, 175, 114, 0.22) 0%, transparent 60%),
+        linear-gradient(135deg, #2b2f36 0%, #1a1d22 52%, #2f333a 100%);
+      box-shadow: 0 14px 28px rgba(15, 23, 42, 0.24), inset 0 1px 0 rgba(255,255,255,0.16);
+    }
+
+    .demo-card-silver {
+      background:
+        radial-gradient(85% 110% at 15% 15%, rgba(255, 255, 255, 0.45) 0%, transparent 55%),
+        linear-gradient(135deg, #3c4f6b 0%, #1e293b 58%, #334155 100%);
+      box-shadow: 0 14px 28px rgba(30, 41, 59, 0.24), inset 0 1px 0 rgba(255,255,255,0.22);
+    }
+
+    .benefit-circle-gold {
+      background: linear-gradient(145deg, #d7b18e 0%, #b88a63 100%);
+      box-shadow: 0 4px 10px rgba(184, 138, 99, 0.28);
+    }
+
+    .benefit-circle-gray {
+      background: linear-gradient(145deg, #b6bbc4 0%, #8f96a3 100%);
+      box-shadow: 0 4px 10px rgba(143, 150, 163, 0.25);
+    }
+
+    .toast-enter {
+      animation: toastIn 0.22s ease-out forwards;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    .sheet-enter {
+      animation: sheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes sheetUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .page-fade {
+      animation: pageFade 0.18s ease-out;
+    }
+    @keyframes pageFade {
+      from { opacity: 0.65; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-shell">
+    <!-- App WebView Header Bar -->
+    <header class="bg-[#f3f4f6] border-b border-black/5 px-3 py-2 flex items-center justify-between shrink-0">
+      <button id="btnClose" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-black/5 transition" title="返回首页">
+        <svg class="w-5 h-5 text-[#1f2329]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+      <div class="text-center leading-tight">
+        <div id="headerTitle" class="text-[16px] font-semibold text-[#1f2329]">Aurelia Bank</div>
+        <div id="headerDomain" class="text-[10.5px] text-[#86909c]">aurelia.example.com · 虚构原型 · 非真实银行</div>
+      </div>
+      <button id="btnMore" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-black/5 transition" title="说明">
+        <svg class="w-5 h-5 text-[#1f2329]" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+      </button>
+    </header>
+
+    <!-- Scrollable Main Content -->
+    <noscript><div style="font-size:12px;padding:8px;text-align:center;background:#fff5eb;color:#78350f">当前为静态预览，使用浏览器打开可启用交互。</div></noscript><main id="appContent" class="app-scroll">
+        <div class="page-fade bg-white pb-5">
+          <!-- Hero Carousel Banner -->
+          <div class="relative overflow-hidden bg-gradient-to-br from-[#60a5fa] via-[#7dd3fc] to-[#bae6fd] px-5 pt-7 pb-8 text-white transition-all duration-300">
+            <span class="absolute top-3 right-3 bg-amber-300/95 text-amber-950 text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm">2026年 12月</span>
+            <div class="flex items-center justify-between gap-2 relative z-10">
+              <div class="flex-1 min-w-0">
+                <h1 class="text-[24px] font-extrabold tracking-tight drop-shadow-sm leading-tight">
+                  “<span style="color:#facc15">月刷越有礼</span>”
+                </h1>
+                <p class="mt-2 text-[12.5px] font-medium text-white/95 leading-snug drop-shadow-sm">持虚构卡交易达标享 10 积分兑限量好礼</p>
+                <button id="heroCta" class="mt-3 px-3.5 py-1 rounded-full bg-white/95 text-[#1e40af] text-[11.5px] font-semibold shadow hover:bg-white transition">立即查看</button>
+              </div>
+              <div class="w-24 h-24 shrink-0 rounded-3xl bg-white/25 backdrop-blur-sm border border-white/40 flex flex-col items-center justify-center shadow-inner rotate-3">
+                <span class="text-[36px] font-black leading-none drop-shadow" style="color:#facc15">10</span>
+              </div>
+            </div>
+            <!-- Carousel Dots -->
+            <div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex items-center gap-1.5">
+              
+                <button data-hero-dot="0" class="h-1.5 rounded-full transition-all w-4 bg-[#e12d39]"></button>
+              
+                <button data-hero-dot="1" class="h-1.5 rounded-full transition-all w-1.5 bg-white/60"></button>
+              
+                <button data-hero-dot="2" class="h-1.5 rounded-full transition-all w-1.5 bg-white/60"></button>
+              
+            </div>
+          </div>
+
+          <!-- Two Highlight Cards -->
+          <div class="px-3.5 pt-3.5 grid grid-cols-2 gap-2.5 relative">
+            <button data-action="bill" class="text-left rounded-2xl p-3.5 bg-gradient-to-br from-[#dbeafe] via-[#eff6ff] to-[#bfdbfe] border border-blue-100 relative overflow-hidden active:scale-[0.98] transition">
+              <div class="text-[15px] font-bold text-[#1d4ed8]">账单查询</div>
+              <div class="text-[11.5px] text-[#3b82f6] mt-0.5">随心查账单</div>
+              <div class="mt-3 w-6 h-4 rounded-full bg-white/80 flex items-center justify-center text-[#2563eb]">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+              </div>
+              <div class="absolute -right-2 -bottom-2 w-14 h-14 rounded-2xl bg-white/60 border border-white flex flex-col items-center justify-center rotate-[-12deg] shadow-sm">
+                <div class="w-8 h-1.5 bg-blue-200 rounded mb-1"></div>
+                <div class="w-6 h-1.5 bg-amber-300 rounded mb-1"></div>
+                <div class="w-7 h-1.5 bg-blue-300 rounded"></div>
+              </div>
+            </button>
+
+            <button data-action="download" class="text-left rounded-2xl p-3.5 bg-gradient-to-br from-[#fef3c7] via-[#fffbeb] to-[#fde68a]/60 border border-amber-100 relative overflow-hidden active:scale-[0.98] transition">
+              <div class="text-[15px] font-bold text-[#78350f]">Aurelia Life</div>
+              <div class="text-[11.5px] text-[#b45309] mt-0.5">享专属权益</div>
+              <div class="mt-3 w-6 h-4 rounded-full bg-white/80 flex items-center justify-center text-[#d97706]">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+              </div>
+              <div class="absolute right-1 bottom-1 px-1.5 py-0.5 rounded-md bg-gradient-to-r from-red-500 to-amber-500 text-white text-[9.5px] font-bold shadow">领积分</div>
+            </button>
+          </div>
+
+          <!-- Announcement Bar -->
+          <div class="px-3.5 mt-3">
+            <button data-action="notice" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-full bg-[#fff5eb] border border-[#ffedd5] text-left hover:bg-[#ffedd5]/60 transition">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-[#c2410c] shrink-0">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                </span>
+                <span class="text-[12px] text-[#9a3412] truncate">Aurelia Bank 关于账单分期规则的说明...</span>
+              </div>
+              <svg class="w-4 h-4 text-[#c2410c] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+
+          <!-- 4x3 Feature Grid -->
+          <div class="px-2 mt-4 grid grid-cols-4 gap-y-5">
+            
+              <button data-grid-action="bill" data-label="查账还款" class="flex flex-col items-center justify-center gap-1.5 py-1 rounded-xl hover:bg-gray-50 active:scale-95 transition">
+                <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="#1f2329" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5h12a2 2 0 0 1 2 2v5"/><path d="M7 5a2 2 0 0 0-2 2v14l2.5-1.5L10 21l2.5-1.5"/><path d="M9 10h8M9 14h4"/><circle cx="19" cy="18.5" r="3.5" stroke="#e12d39"/><path d="M21.8 21.3L24 23.5" stroke="#e12d39"/></svg>
+                <span class="text-[12px] text-[#1f2329] font-normal">查账还款</span>
+              </button>
+            
+              <button data-grid-action="installment" data-label="总账分期" class="flex flex-col items-center justify-center gap-1.5 py-1 rounded-xl hover:bg-gray-50 active:scale-95 transition">
+                <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none"><polygon points="14,3 23.5,8.5 23.5,19.5 14,25 4.5,19.5 4.5,8.5" stroke="#1f2329" stroke-width="1.8" fill="none"/><text x="14" y="18.2" text-anchor="middle" font-size="11" font-weight="700" fill="#e12d39">分</text></svg>
+                <span class="text-[12px] text-[#1f2329] font-normal">总账分期</span>
+              </button>
+            
+              <button data-grid-action="demo_fn" data-label="我要借钱" class="flex flex-col items-center justify-center gap-1.5 py-1 rounded-xl hover:bg-gray-50 active:scale-95 transition">
+                <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="#1f2329" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="7" width="20" height="14" rx="2.5"/><path d="M4 11.5h20"/><path d="M18.5 15.5l1.5 2 1.5-2M17.5 17.8h5M17.5 19.5h5M20 17.5v3.5" stroke="#e12d39" stroke-width="1.5"/></svg>
+                <span class="text-[12px] text-[#1f2329] font-normal">我要借钱</span>
+              </button>
+            
+              <button data-grid-action="limit" data-label="我的额度" class="flex flex-col items-center justify-center gap-1.5 py-1 rounded-xl hover:bg-gray-50 active:scale-95 transition">
+                <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="9.5" stroke="#1f2329" stroke-width="1.8"/><text x="14" y="18.5" text-anchor="middle" font-size="13" font-weight="700" fill="#e12d39">¥</text></svg>
+                <span class="text-[12px] text-[#1f2329] font-normal">我的额度</span>
+              </button>
+            
+              <button data-grid-action="demo_fn" data-label="在线取现" class="flex flex-col items-center justify-center gap-1.5 py-1 rounded-xl hover:bg-gray-50 active:scale-95 transition">
+                <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="#1f2329" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="8" width="20" height="14" rx="3"/><path d="M8 8l2-3h8l2 3"/><text x="14" y="18.8" text-anchor="middle" font-size="11" font-weight="700" fill="#e12d39" stroke="none">¥</text></svg>
+                <span class="text-[12px] text-[#1f2329] font-normal">在线取现</span>
+              </button>
+            
+              <button data-grid-action="bill" data-label="最低还款" class="flex flex-col items-center justify-center gap-1.5 py-1 rounded-xl hover:bg-gray-50 active:scale-95 transition">
+                <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="14" cy="14" r="9.2" stroke="#1f2329"/><path d="M14 4.8V14h9.2" stroke="#e12d39"/></svg>
+                <span class="text-[12px] text-[#1f2329] font-normal">最低还款</span>
+              </button>
+            
+              <button data-grid-action="installment" data-label="分期预约" class="flex flex-col items-center justify-center gap-1.5 py-1 rounded-xl hover:bg-gray-50 active:scale-95 transition">
+                <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="#1f2329" stroke-width="1.8" stroke-linecap="round"><circle cx="14" cy="15" r="8"/><path d="M7 6L4.5 8.5M21 6l2.5 2.5"/><text x="14" y="19" text-anchor="middle" font-size="11" font-weight="700" fill="#e12d39" stroke="none">¥</text></svg>
+                <span class="text-[12px] text-[#1f2329] font-normal">分期预约</span>
+              </button>
+            
+              <button data-grid-action="go_benefits" data-label="权益平台" class="flex flex-col items-center justify-center gap-1.5 py-1 rounded-xl hover:bg-gray-50 active:scale-95 transition">
+                <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="#1f2329" stroke-width="1.8" stroke-linejoin="round"><path d="M5 19L3.5 9.5l5.5 4L14 6l5 7.5 5.5-4L23 19z"/><path d="M6 22h16" stroke="#1f2329"/></svg>
+                <span class="text-[12px] text-[#1f2329] font-normal">权益平台</span>
+              </button>
+            
+              <button data-grid-action="go_card" data-label="开卡激活" class="flex flex-col items-center justify-center gap-1.5 py-1 rounded-xl hover:bg-gray-50 active:scale-95 transition">
+                <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="#1f2329" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="7" width="20" height="14" rx="2.5"/><path d="M4 11.5h20"/><circle cx="18.5" cy="18.5" r="2.2" stroke="#e12d39"/><path d="M20.7 18.5H24M23 18.5v2" stroke="#e12d39"/></svg>
+                <span class="text-[12px] text-[#1f2329] font-normal">开卡激活</span>
+              </button>
+            
+              <button data-grid-action="points" data-label="我的积分" class="flex flex-col items-center justify-center gap-1.5 py-1 rounded-xl hover:bg-gray-50 active:scale-95 transition">
+                <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="#1f2329" stroke-width="1.8" stroke-linejoin="round"><path d="M14 4.5l2.8 5.7 6.3.9-4.5 4.4 1.1 6.2L14 18.7l-5.7 3 1.1-6.2-4.5-4.4 6.3-.9z"/><path d="M12.2 14.2c.5.7 1.1 1 1.8 1s1.3-.3 1.8-1" stroke="#e12d39" stroke-linecap="round"/></svg>
+                <span class="text-[12px] text-[#1f2329] font-normal">我的积分</span>
+              </button>
+            
+              <button data-grid-action="go_card" data-label="卡片升级" class="flex flex-col items-center justify-center gap-1.5 py-1 rounded-xl hover:bg-gray-50 active:scale-95 transition">
+                <div class="h-7 flex items-center justify-center"><span class="text-[10.5px] font-black italic text-[#e12d39] leading-none text-center">至高<br/>¥2500</span></div>
+                <span class="text-[12px] text-[#1f2329] font-normal">卡片升级</span>
+              </button>
+            
+              <button data-grid-action="go_records" data-label="全部功能" class="flex flex-col items-center justify-center gap-1.5 py-1 rounded-xl hover:bg-gray-50 active:scale-95 transition">
+                <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke-width="1.8"><rect x="5" y="5" width="7" height="7" rx="1.5" stroke="#1f2329"/><rect x="16" y="5" width="7" height="7" rx="1.5" stroke="#1f2329"/><rect x="5" y="16" width="7" height="7" rx="1.5" stroke="#1f2329"/><rect x="16" y="16" width="7" height="7" rx="1.5" stroke="#e12d39"/></svg>
+                <span class="text-[12px] text-[#1f2329] font-normal">全部功能</span>
+              </button>
+            
+          </div>
+
+          <!-- Bottom Horizontal Promo Cards -->
+          <div class="px-3.5 mt-6 flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
+            <button data-action="installment" class="min-w-[162px] text-left rounded-2xl p-3.5 bg-gradient-to-br from-[#dbeafe] to-[#eff6ff] border border-blue-100 shrink-0">
+              <div class="text-[14px] font-bold text-[#1f2329]">现金分期</div>
+              <div class="text-[11.5px] text-[#3b82f6] mt-0.5">利率示例 6.9 折</div>
+              <div class="mt-4 flex justify-end text-[22px] opacity-80">💳</div>
+            </button>
+            <button data-action="demo_fn" class="min-w-[162px] text-left rounded-2xl p-3.5 bg-gradient-to-br from-[#ffedd5] to-[#fef3c7] border border-amber-100 shrink-0">
+              <div class="text-[14px] font-bold text-[#1f2329]">在线取现</div>
+              <div class="text-[11.5px] text-[#d97706] mt-0.5">方便快捷</div>
+              <div class="mt-4 flex justify-end text-[22px] opacity-80">⚡</div>
+            </button>
+            <button data-action="notice" class="min-w-[150px] text-left rounded-2xl p-3.5 bg-gradient-to-br from-[#e0e7ff] to-[#f1f5f9] border border-indigo-100 shrink-0">
+              <div class="text-[14px] font-bold text-[#1f2329]">金融消保</div>
+              <div class="text-[11.5px] text-[#4f46e5] mt-0.5">守护您的权益</div>
+              <div class="mt-4 flex justify-end text-[22px] opacity-80">🛡️</div>
+            </button>
+          </div>
+          <div class="mt-3 flex justify-center gap-1.5">
+            <span class="w-4 h-1 rounded-full bg-[#e12d39]"></span>
+            <span class="w-2 h-1 rounded-full bg-gray-200"></span>
+          </div>
+        </div>
+      </main>
+
+    <!-- Bottom Tab & Browser Nav Bar -->
+    <nav class="bg-white/95 backdrop-blur border-t border-black/5 px-3 py-1.5 shrink-0">
+      <div class="grid grid-cols-4 gap-1 mb-1">
+        <button data-nav="home" class="nav-tab text-[#e12d39] bg-red-50/70 flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-medium transition">
+          <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+          <span>首页</span>
+        </button>
+        <button data-nav="benefits" class="nav-tab flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-medium transition">
+          <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v8H4v-8"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+          <span>权益</span>
+        </button>
+        <button data-nav="card" class="nav-tab flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-medium transition">
+          <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>
+          <span>卡权益</span>
+        </button>
+        <button data-nav="records" class="nav-tab flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-medium transition">
+          <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+          <span>记录</span>
+        </button>
+      </div>
+      <div class="flex items-center justify-center gap-24 py-0.5 text-[#86909c]">
+        <button id="btnBack" class="p-1 rounded-full hover:bg-black/5 disabled:opacity-30 transition" title="上一页">
+          <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button id="btnForward" class="p-1 rounded-full hover:bg-black/5 disabled:opacity-30 transition" title="下一页">
+          <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- In-page Modal / Bottom Sheet Container -->
+    <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-black/45 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div id="modalPanel" class="sheet-enter w-full max-w-[430px] bg-white rounded-t-3xl sm:rounded-3xl max-h-[82vh] flex flex-col overflow-hidden shadow-2xl">
+        <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between shrink-0">
+          <h3 id="modalTitle" class="text-[16px] font-semibold text-[#1f2329]">详情</h3>
+          <button id="modalClose" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600 transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div id="modalBody" class="p-5 overflow-y-auto text-[14px] text-[#4e5969] leading-relaxed"></div>
+      </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-[60] bg-[#1f2329]/92 text-white text-[13px] px-4 py-2 rounded-full shadow-lg whitespace-nowrap max-w-[90vw] truncate"></div>
+  </div>
+
+  <script>
+    // --- Clearly Fictional Demo Data & State ---
+    const state = {
+      view: 'home',
+      history: ['home'],
+      historyIdx: 0,
+      heroIdx: 0,
+      cardIdx: 0,
+      showFloatClose: false,
+      userName: '束雯静',
+      tier: '星耀客户',
+      installmentDiscount: '分期6.9折',
+      billAmount: 3680.50,
+      creditLimit: 50000,
+      availableLimit: 46319.50,
+      points: 12580,
+      cards: [
+        {
+          id: 'demo-dark',
+          name: '曜世黑金卡',
+          tail: '尾号 0579',
+          masked: '7601 245677 99999 0579',
+          styleClass: 'demo-card-dark',
+          tag: 'OBSIDIAN BLACK GOLD',
+          since: '2026',
+          holder: 'SHU WENJING'
+        },
+        {
+          id: 'demo-silver',
+          name: '星澜铂金卡',
+          tail: '尾号 1234',
+          masked: '0000  0000  6666  1234',
+          styleClass: 'demo-card-silver',
+          tag: 'OBSIDIAN BLACK GOLD',
+          since: '2025',
+          holder: 'SHU WENJING'
+        }
+      ],
+      benefits: [
+        { id: 'self', label: '自选权益', count: null, active: true, desc: '示例权益：每月可从影音会员、饮品券、出行礼遇中任选 1 项体验。' },
+        { id: 'lounge', label: '贵宾厅', count: 12, active: true, desc: '示例权益：全年可享 12 次合作机场/高铁贵宾厅休息服务（仅供模拟体验）。' },
+        { id: 'pickup', label: '境内接送机', count: 3, active: true, desc: '示例权益：指定城市机场/火车站专车接送服务，支持提前预约。' },
+        { id: 'driver', label: '代驾服务', count: 6, active: true, desc: '示例权益：同城 30 公里以内代驾权益，点击下方可模拟核销。' },
+        { id: 'health', label: '健康体检', count: 1, active: true, desc: '示例权益：年度基础健康体检套餐 1 次，可模拟预约时段。' },
+        { id: 'hotel', label: '酒店礼遇', count: 2, active: true, desc: '示例权益：合作酒店连住优惠及延迟退房礼遇。' },
+        { id: 'checkup', label: '体检服务', count: 0, active: false, desc: '示例权益：当前暂无可用次数，达标后次月刷新。' },
+        { id: 'reg', label: '预约挂号', count: 0, active: false, desc: '示例权益：三甲医院陪诊与预约挂号服务（当前已用完）。' },
+        { id: 'lounge2', label: '贵宾厅服务', count: 0, active: false, desc: '示例权益：同行嘉宾贵宾厅体验券（未激活）。' },
+        { id: 'all', label: '全部', count: null, active: true, isAll: true, desc: '查看全部虚构卡权益清单。' }
+      ],
+      activities: [
+        {
+          id: 'act1',
+          title: '悦行天下 伴您出行',
+          sub: '出行立减活动',
+          date: '2026.12.01-2026.12.31',
+          status: 'available',
+          btnText: '查看详情',
+          badge: '新',
+          theme: 'from-[#1e3a8a] via-[#2563eb] to-[#f59e0b]',
+          iconText: '出行礼遇',
+          detail: '本活动为虚构活动：活动期间使用 Aurelia Bank 虚构卡绑定出行平台，可查看模拟立减券说明与领取流程。'
+        },
+        {
+          id: 'act2',
+          title: '消费有礼加油立减券',
+          sub: '交易达标领加油立减券',
+          date: '2026.12.01-2026.12.31',
+          status: 'soldout',
+          btnText: '已抢光',
+          badge: '新',
+          theme: 'from-[#b91c1c] via-[#dc2626] to-[#f87171]',
+          iconText: '消费有礼',
+          detail: '本活动为虚构数据，当前状态设为“已抢光”，用于展示置灰按钮交互效果。'
+        },
+        {
+          id: 'act3',
+          title: '快捷支付绑卡有礼活动',
+          sub: '达标客户领取相应权益',
+          date: '2026.08.01-2026.12.31',
+          status: 'available',
+          btnText: '查看详情',
+          badge: '新',
+          theme: 'from-[#d97706] via-[#f59e0b] to-[#fde68a]',
+          iconText: '绑卡有礼',
+          detail: '本活动为虚构活动：模拟新绑卡用户的权益发放流程，不涉及任何真实绑卡或支付操作。'
+        },
+        {
+          id: 'act4',
+          title: '周末商圈立减66元',
+          sub: '指定商圈满减活动',
+          date: '2026.11.01-2026.12.31',
+          status: 'available',
+          btnText: '查看详情',
+          badge: '新',
+          theme: 'from-[#0f172a] via-[#1e293b] to-[#38bdf8]',
+          iconText: '立减66',
+          detail: '本活动为虚构活动：用于展示活动列表向下滚动后的视觉层级。'
+        }
+      ],
+      records: {
+        lottery: [
+          { title: '月刷越有礼 · 抽奖体验', date: '2026-12-12 14:20', status: '未中奖', amount: '消耗 10 积分' }
+        ],
+        awards: [
+          { title: '饮品兑换券 1 张', date: '2026-12-08 09:15', status: '已发放', amount: '有效期至 2026-12-31' },
+          { title: '商圈立减券 ¥20', date: '2026-11-26 18:40', status: '已使用', amount: '订单满 100 可用' }
+        ],
+        exchange: [
+          { title: '积分兑换 · 视频会员月卡', date: '2026-11-18 11:05', status: '已完成', amount: '-2,500 积分' }
+        ],
+        logistics: [
+          { title: '示例礼盒包裹', date: '2026-11-20 16:30', status: '已签收（示例单号 SAMPLE-001）', amount: '示例物流' }
+        ],
+        installmentCoupon: [
+          { title: '账单分期 6.9 折券', date: '2026-12-01 08:00', status: '待使用', amount: '最高减免 ¥150' }
+        ],
+        serviceUsage: [
+          { title: '机场贵宾厅（示例）', date: '2026-12-03 15:10', status: '已核销', amount: '剩余 12 次' },
+          { title: '代驾服务 30 公里（示例）', date: '2026-11-29 22:05', status: '已核销', amount: '剩余 6 次' }
+        ],
+        orders: [
+          { title: '示例权益包季度订购', date: '2026-10-15 10:00', status: '生效中', amount: '¥0.00' }
+        ]
+      }
+    };
+
+    const viewMeta = {
+      home: { title: 'Aurelia Bank', domain: 'aurelia.example.com · 虚构原型 · 非真实银行' },
+      benefits: { title: '权益', domain: 'aurelia.example.com · 虚构原型 · 非真实银行' },
+      card: { title: '卡权益', domain: 'aurelia.example.com · 虚构原型 · 非真实银行' },
+      records: { title: '权益记录', domain: 'aurelia.example.com · 虚构原型 · 非真实银行' }
+    };
+
+    const heroSlides = [
+      {
+        title: '月刷越有礼',
+        sub: '持虚构卡交易达标享 10 积分兑限量好礼',
+        tag: '2026年 12月',
+        bg: 'from-[#60a5fa] via-[#7dd3fc] to-[#bae6fd]',
+        num: '10',
+        accent: '#facc15'
+      },
+      {
+        title: '权益日 · 礼遇升级',
+        sub: '星耀客户专享模拟贵宾厅与出行优惠',
+        tag: '星耀专享',
+        bg: 'from-[#f59e0b] via-[#fbbf24] to-[#fde68a]',
+        num: '6.9',
+        accent: '#ffffff'
+      },
+      {
+        title: '积分兑好礼',
+        sub: '当前可用积分 12,580，随时模拟兑换',
+        tag: '积分专区',
+        bg: 'from-[#4f46e5] via-[#6366f1] to-[#a5b4fc]',
+        num: 'VIP',
+        accent: '#fde047'
+      }
+    ];
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden', 'toast-enter');
+      void el.offsetWidth;
+      el.classList.add('toast-enter');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    function openModal(title, htmlContent) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = htmlContent;
+      document.getElementById('modalOverlay').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.add('hidden');
+    }
+
+    function navigate(view, push = true) {
+      if (!viewMeta[view]) return;
+      state.view = view;
+      if (push) {
+        if (state.history[state.historyIdx] !== view) {
+          state.history = state.history.slice(0, state.historyIdx + 1);
+          state.history.push(view);
+          state.historyIdx = state.history.length - 1;
+        }
+      }
+      render();
+      document.getElementById('appContent').scrollTop = 0;
+    }
+
+    // --- SVG Icon Library (crisp line art matching clean banking style) ---
+    const iconSvg = (path, cls = 'w-6 h-6') =>
+      `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="#1f2329" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
+
+    const icons = {
+      bill: () => `<svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="#1f2329" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5h12a2 2 0 0 1 2 2v5"/><path d="M7 5a2 2 0 0 0-2 2v14l2.5-1.5L10 21l2.5-1.5"/><path d="M9 10h8M9 14h4"/><circle cx="19" cy="18.5" r="3.5" stroke="#e12d39"/><path d="M21.8 21.3L24 23.5" stroke="#e12d39"/></svg>`,
+      fen: () => `<svg class="w-7 h-7" viewBox="0 0 28 28" fill="none"><polygon points="14,3 23.5,8.5 23.5,19.5 14,25 4.5,19.5 4.5,8.5" stroke="#1f2329" stroke-width="1.8" fill="none"/><text x="14" y="18.2" text-anchor="middle" font-size="11" font-weight="700" fill="#e12d39">分</text></svg>`,
+      borrow: () => `<svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="#1f2329" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="7" width="20" height="14" rx="2.5"/><path d="M4 11.5h20"/><path d="M18.5 15.5l1.5 2 1.5-2M17.5 17.8h5M17.5 19.5h5M20 17.5v3.5" stroke="#e12d39" stroke-width="1.5"/></svg>`,
+      limit: () => `<svg class="w-7 h-7" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="9.5" stroke="#1f2329" stroke-width="1.8"/><text x="14" y="18.5" text-anchor="middle" font-size="13" font-weight="700" fill="#e12d39">¥</text></svg>`,
+      cash: () => `<svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="#1f2329" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="8" width="20" height="14" rx="3"/><path d="M8 8l2-3h8l2 3"/><text x="14" y="18.8" text-anchor="middle" font-size="11" font-weight="700" fill="#e12d39" stroke="none">¥</text></svg>`,
+      pie: () => `<svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="14" cy="14" r="9.2" stroke="#1f2329"/><path d="M14 4.8V14h9.2" stroke="#e12d39"/></svg>`,
+      alarm: () => `<svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="#1f2329" stroke-width="1.8" stroke-linecap="round"><circle cx="14" cy="15" r="8"/><path d="M7 6L4.5 8.5M21 6l2.5 2.5"/><text x="14" y="19" text-anchor="middle" font-size="11" font-weight="700" fill="#e12d39" stroke="none">¥</text></svg>`,
+      crown: () => `<svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="#1f2329" stroke-width="1.8" stroke-linejoin="round"><path d="M5 19L3.5 9.5l5.5 4L14 6l5 7.5 5.5-4L23 19z"/><path d="M6 22h16" stroke="#1f2329"/></svg>`,
+      activate: () => `<svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="#1f2329" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="7" width="20" height="14" rx="2.5"/><path d="M4 11.5h20"/><circle cx="18.5" cy="18.5" r="2.2" stroke="#e12d39"/><path d="M20.7 18.5H24M23 18.5v2" stroke="#e12d39"/></svg>`,
+      star: () => `<svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="#1f2329" stroke-width="1.8" stroke-linejoin="round"><path d="M14 4.5l2.8 5.7 6.3.9-4.5 4.4 1.1 6.2L14 18.7l-5.7 3 1.1-6.2-4.5-4.4 6.3-.9z"/><path d="M12.2 14.2c.5.7 1.1 1 1.8 1s1.3-.3 1.8-1" stroke="#e12d39" stroke-linecap="round"/></svg>`,
+      more: () => `<svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke-width="1.8"><rect x="5" y="5" width="7" height="7" rx="1.5" stroke="#1f2329"/><rect x="16" y="5" width="7" height="7" rx="1.5" stroke="#1f2329"/><rect x="5" y="16" width="7" height="7" rx="1.5" stroke="#1f2329"/><rect x="16" y="16" width="7" height="7" rx="1.5" stroke="#e12d39"/></svg>`,
+      ticket: () => `<svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="#1f2329" stroke-width="1.8" stroke-linejoin="round"><path d="M4 9a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v2.5a2.5 2.5 0 0 0 0 5V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.5a2.5 2.5 0 0 0 0-5V9z"/><path d="M11 11.5v5" stroke="#e12d39" stroke-linecap="round"/></svg>`,
+      cardStar: () => `<svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="#1f2329" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="7" width="20" height="14" rx="2.5"/><path d="M4 11.5h20"/><path d="M8 16h4"/><path d="M21 15l.8 1.7 1.8.2-1.3 1.2.3 1.8-1.6-.9-1.6.9.3-1.8-1.3-1.2 1.8-.2z" fill="#e12d39" stroke="#e12d39" stroke-width="0.6"/></svg>`,
+      giftSearch: () => `<svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="#1f2329" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="16" height="11" rx="1.5"/><path d="M4 8.5h18v3H4z"/><path d="M13 8.5V22"/><circle cx="20.5" cy="20" r="3" fill="#fff" stroke="#e12d39"/><path d="M22.8 22.3l1.7 1.7" stroke="#e12d39"/></svg>`,
+      drink: () => `<svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="#1f2329" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10h12l-1.5 12h-9z"/><path d="M6.5 10h15M14 10l2-5h3"/><circle cx="14" cy="16" r="2.2" stroke="#e12d39"/></svg>`,
+      bag: () => `<svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="#1f2329" stroke-width="1.8" stroke-linecap="round"><path d="M6 10h16l-1 12H7z"/><path d="M10 10V7.5a4 4 0 0 1 8 0V10"/><text x="14" y="19" text-anchor="middle" font-size="10" font-weight="700" fill="#e12d39" stroke="none">¥</text></svg>`,
+      calendar: () => `<svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="#1f2329" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="6.5" width="20" height="16" rx="2.5"/><path d="M9 4v4M19 4v4M4 11h20"/><text x="10.5" y="19" text-anchor="middle" font-size="8.5" font-weight="700" fill="#e12d39" stroke="none">8</text><path d="M15.5 15.5h5M15.5 18.5h3.5"/></svg>`,
+      gamepad: () => `<svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="#1f2329" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 10h13a4 4 0 0 1 3.8 5.2l-1 3.8a2.5 2.5 0 0 1-4.3 1L17 18h-6l-2 2a2.5 2.5 0 0 1-4.3-1l-1-3.8A4 4 0 0 1 7.5 10z"/><path d="M9 13.5v3M7.5 15h3"/><circle cx="18.5" cy="14" r="0.8" fill="#e12d39" stroke="none"/><circle cx="20.5" cy="16" r="0.8" fill="#e12d39" stroke="none"/></svg>`,
+      giftCard: () => `<svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="#1f2329" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="8" width="20" height="13" rx="2"/><path d="M12 8v13M4 14h20"/><path d="M12 8c-1.5-2.5-4-2-4 0h4zm0 0c1.5-2.5 4-2 4 0h-4z"/></svg>`,
+      recordBox: () => `<svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="#1f2329" stroke-width="1.8" stroke-linecap="round"><path d="M6 12h14v10H6z"/><path d="M13 12V5M10 8l3-3 3 3"/><circle cx="20" cy="20" r="3" fill="#fff" stroke="#e12d39"/><path d="M22.2 22.2l1.8 1.8" stroke="#e12d39"/></svg>`,
+      exchange: () => `<svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="#1f2329" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="6" width="16" height="16" rx="2" stroke-dasharray="2.5 2"/><path d="M9 12h7l-2-2M16 16H9l2 2"/><circle cx="20.5" cy="20" r="3" fill="#fff" stroke="#e12d39"/><path d="M22.7 22.2l1.7 1.7" stroke="#e12d39"/></svg>`,
+      truck: () => `<svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="#1f2329" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="13" height="11" rx="1.5"/><path d="M17 11h4l3 4v4h-7"/><path d="M7 13l2.5 2 3.5-3"/><circle cx="20" cy="20" r="3" fill="#fff" stroke="#e12d39"/><path d="M22.2 22.2l1.8 1.8" stroke="#e12d39"/></svg>`,
+      docSearch: () => `<svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="#1f2329" stroke-width="1.8" stroke-linecap="round"><rect x="6" y="5" width="14" height="17" rx="1.5"/><path d="M9.5 5v4l2-1.5 2 1.5V5" stroke="#e12d39"/><path d="M9.5 13h7M9.5 16.5h4"/><circle cx="20" cy="20" r="3" fill="#fff" stroke="#e12d39"/><path d="M22.2 22.2l1.8 1.8" stroke="#e12d39"/></svg>`
+    };
+
+    // --- Render Functions ---
+    function renderHome() {
+      const slide = heroSlides[state.heroIdx];
+      return `
+        <div class="page-fade bg-white pb-5">
+          <!-- Hero Carousel Banner -->
+          <div class="relative overflow-hidden bg-gradient-to-br ${slide.bg} px-5 pt-7 pb-8 text-white transition-all duration-300">
+            <span class="absolute top-3 right-3 bg-amber-300/95 text-amber-950 text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm">${slide.tag}</span>
+            <div class="flex items-center justify-between gap-2 relative z-10">
+              <div class="flex-1 min-w-0">
+                <h1 class="text-[24px] font-extrabold tracking-tight drop-shadow-sm leading-tight">
+                  “<span style="color:${slide.accent}">${slide.title}</span>”
+                </h1>
+                <p class="mt-2 text-[12.5px] font-medium text-white/95 leading-snug drop-shadow-sm">${slide.sub}</p>
+                <button id="heroCta" class="mt-3 px-3.5 py-1 rounded-full bg-white/95 text-[#1e40af] text-[11.5px] font-semibold shadow hover:bg-white transition">立即查看</button>
+              </div>
+              <div class="w-24 h-24 shrink-0 rounded-3xl bg-white/25 backdrop-blur-sm border border-white/40 flex flex-col items-center justify-center shadow-inner rotate-3">
+                <span class="text-[36px] font-black leading-none drop-shadow" style="color:${slide.accent}">${slide.num}</span>
+              </div>
+            </div>
+            <!-- Carousel Dots -->
+            <div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex items-center gap-1.5">
+              ${heroSlides.map((_, i) => `
+                <button data-hero-dot="${i}" class="h-1.5 rounded-full transition-all ${i === state.heroIdx ? 'w-4 bg-[#e12d39]' : 'w-1.5 bg-white/60'}"></button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Two Highlight Cards -->
+          <div class="px-3.5 pt-3.5 grid grid-cols-2 gap-2.5 relative">
+            <button data-action="bill" class="text-left rounded-2xl p-3.5 bg-gradient-to-br from-[#dbeafe] via-[#eff6ff] to-[#bfdbfe] border border-blue-100 relative overflow-hidden active:scale-[0.98] transition">
+              <div class="text-[15px] font-bold text-[#1d4ed8]">账单查询</div>
+              <div class="text-[11.5px] text-[#3b82f6] mt-0.5">随心查账单</div>
+              <div class="mt-3 w-6 h-4 rounded-full bg-white/80 flex items-center justify-center text-[#2563eb]">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+              </div>
+              <div class="absolute -right-2 -bottom-2 w-14 h-14 rounded-2xl bg-white/60 border border-white flex flex-col items-center justify-center rotate-[-12deg] shadow-sm">
+                <div class="w-8 h-1.5 bg-blue-200 rounded mb-1"></div>
+                <div class="w-6 h-1.5 bg-amber-300 rounded mb-1"></div>
+                <div class="w-7 h-1.5 bg-blue-300 rounded"></div>
+              </div>
+            </button>
+
+            <button data-action="download" class="text-left rounded-2xl p-3.5 bg-gradient-to-br from-[#fef3c7] via-[#fffbeb] to-[#fde68a]/60 border border-amber-100 relative overflow-hidden active:scale-[0.98] transition">
+              <div class="text-[15px] font-bold text-[#78350f]">Aurelia Life</div>
+              <div class="text-[11.5px] text-[#b45309] mt-0.5">享专属权益</div>
+              <div class="mt-3 w-6 h-4 rounded-full bg-white/80 flex items-center justify-center text-[#d97706]">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+              </div>
+              <div class="absolute right-1 bottom-1 px-1.5 py-0.5 rounded-md bg-gradient-to-r from-red-500 to-amber-500 text-white text-[9.5px] font-bold shadow">领积分</div>
+            </button>
+          </div>
+
+          <!-- Announcement Bar -->
+          <div class="px-3.5 mt-3">
+            <button data-action="notice" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-full bg-[#fff5eb] border border-[#ffedd5] text-left hover:bg-[#ffedd5]/60 transition">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-[#c2410c] shrink-0">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                </span>
+                <span class="text-[12px] text-[#9a3412] truncate">Aurelia Bank 关于账单分期规则的说明...</span>
+              </div>
+              <svg class="w-4 h-4 text-[#c2410c] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+
+          <!-- 4x3 Feature Grid -->
+          <div class="px-2 mt-4 grid grid-cols-4 gap-y-5">
+            ${[
+              { label: '查账还款', icon: icons.bill(), act: 'bill' },
+              { label: '总账分期', icon: icons.fen(), act: 'installment' },
+              { label: '我要借钱', icon: icons.borrow(), act: 'demo_fn' },
+              { label: '我的额度', icon: icons.limit(), act: 'limit' },
+              { label: '在线取现', icon: icons.cash(), act: 'demo_fn' },
+              { label: '最低还款', icon: icons.pie(), act: 'bill' },
+              { label: '分期预约', icon: icons.alarm(), act: 'installment' },
+              { label: '权益平台', icon: icons.crown(), act: 'go_benefits' },
+              { label: '开卡激活', icon: icons.activate(), act: 'go_card' },
+              { label: '我的积分', icon: icons.star(), act: 'points' },
+              { label: '卡片升级', icon: `<div class="h-7 flex items-center justify-center"><span class="text-[10.5px] font-black italic text-[#e12d39] leading-none text-center">至高<br/>¥2500</span></div>`, act: 'go_card' },
+              { label: '全部功能', icon: icons.more(), act: 'go_records' }
+            ].map(item => `
+              <button data-grid-action="${item.act}" data-label="${item.label}" class="flex flex-col items-center justify-center gap-1.5 py-1 rounded-xl hover:bg-gray-50 active:scale-95 transition">
+                ${item.icon}
+                <span class="text-[12px] text-[#1f2329] font-normal">${item.label}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Bottom Horizontal Promo Cards -->
+          <div class="px-3.5 mt-6 flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
+            <button data-action="installment" class="min-w-[162px] text-left rounded-2xl p-3.5 bg-gradient-to-br from-[#dbeafe] to-[#eff6ff] border border-blue-100 shrink-0">
+              <div class="text-[14px] font-bold text-[#1f2329]">现金分期</div>
+              <div class="text-[11.5px] text-[#3b82f6] mt-0.5">利率示例 6.9 折</div>
+              <div class="mt-4 flex justify-end text-[22px] opacity-80">💳</div>
+            </button>
+            <button data-action="demo_fn" class="min-w-[162px] text-left rounded-2xl p-3.5 bg-gradient-to-br from-[#ffedd5] to-[#fef3c7] border border-amber-100 shrink-0">
+              <div class="text-[14px] font-bold text-[#1f2329]">在线取现</div>
+              <div class="text-[11.5px] text-[#d97706] mt-0.5">方便快捷</div>
+              <div class="mt-4 flex justify-end text-[22px] opacity-80">⚡</div>
+            </button>
+            <button data-action="notice" class="min-w-[150px] text-left rounded-2xl p-3.5 bg-gradient-to-br from-[#e0e7ff] to-[#f1f5f9] border border-indigo-100 shrink-0">
+              <div class="text-[14px] font-bold text-[#1f2329]">金融消保</div>
+              <div class="text-[11.5px] text-[#4f46e5] mt-0.5">守护您的权益</div>
+              <div class="mt-4 flex justify-end text-[22px] opacity-80">🛡️</div>
+            </button>
+          </div>
+          <div class="mt-3 flex justify-center gap-1.5">
+            <span class="w-4 h-1 rounded-full bg-[#e12d39]"></span>
+            <span class="w-2 h-1 rounded-full bg-gray-200"></span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBenefits() {
+      return `
+        <div class="page-fade pb-6">
+          <!-- Gold Silk Header -->
+          <div class="gold-silk-bg px-4 pt-5 pb-12 relative">
+            <div class="relative z-10">
+              <div class="text-[16px] text-[#5c3d1e]">
+                尊敬的 <span class="text-[22px] font-bold text-[#4a2e12]">${state.userName}</span>，您好！
+              </div>
+              <div class="mt-3 flex items-center gap-2">
+                <button data-action="tier_info" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/75 backdrop-blur-sm border border-white/80 text-[12px] font-medium text-[#3d2c19] shadow-sm">
+                  <span class="w-4 h-4 rounded-full bg-[#1f2937] flex items-center justify-center">
+                    <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+                  </span>
+                  ${state.tier}
+                </button>
+                <button data-action="installment" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/75 backdrop-blur-sm border border-white/80 text-[12px] font-medium text-[#3d2c19] shadow-sm">
+                  <span class="w-4 h-4 rounded-full bg-[#1f2937] text-amber-300 flex items-center justify-center text-[9px]">♛</span>
+                  ${state.installmentDiscount}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Floating 5-col Icon Card -->
+          <div class="px-3 -mt-8 relative z-20">
+            <div class="bg-white rounded-2xl shadow-sm border border-black/[0.03] px-1.5 py-4 grid grid-cols-5 gap-y-4">
+              ${[
+                { label: '惠分期', icon: icons.fen(), act: 'installment' },
+                { label: '我的券', icon: icons.ticket(), act: 'go_records' },
+                { label: '卡权益', icon: icons.cardStar(), act: 'go_card' },
+                { label: '查权益', icon: icons.giftSearch(), act: 'go_records' },
+                { label: '饮品专区', icon: icons.drink(), act: 'demo_fn' },
+                { label: '巨惠来袭', icon: icons.bag(), act: 'demo_fn' },
+                { label: '客户日历', icon: icons.calendar(), act: 'demo_fn' },
+                { label: '电竞专区', icon: icons.gamepad(), act: 'demo_fn' },
+                { label: '月刷越有礼', icon: icons.giftCard(), act: 'go_home', badge: true }
+              ].map(item => `
+                <button data-grid-action="${item.act}" data-label="${item.label}" class="relative flex flex-col items-center gap-1.5 py-0.5 rounded-xl hover:bg-gray-50 active:scale-95 transition">
+                  ${item.badge ? `<span class="absolute -top-2 right-1.5 w-4.5 h-4.5 px-1 rounded-full bg-[#e12d39] text-white text-[9px] flex items-center justify-center shadow">🔥</span>` : ''}
+                  ${item.icon}
+                  <span class="text-[11px] text-[#1f2329] whitespace-nowrap">${item.label}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Activity Center -->
+          <div class="px-3.5 mt-5">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-[18px] font-bold text-[#1f2329]">活动中心</h2>
+              <span class="text-[11px] text-[#86909c]">活动列表</span>
+            </div>
+            <div class="space-y-3">
+              ${state.activities.map(act => `
+                <div class="bg-white rounded-2xl p-3 shadow-sm border border-black/[0.03] relative flex items-center gap-3 overflow-hidden">
+                  <div class="ribbon-new">${act.badge}</div>
+                  <div class="w-[74px] h-[74px] rounded-xl bg-gradient-to-br ${act.theme} shrink-0 flex flex-col items-center justify-center text-white p-1.5 text-center shadow-inner">
+                    <span class="text-[13px] font-extrabold leading-tight drop-shadow-sm">${act.iconText}</span>
+                  </div>
+                  <div class="flex-1 min-w-0 pr-1">
+                    <div class="text-[15px] font-bold text-[#1f2329] truncate pr-6">${act.title}</div>
+                    <div class="text-[12px] text-[#86909c] mt-1 truncate">${act.sub}</div>
+                    <div class="text-[11.5px] text-[#86909c] mt-1.5 font-medium">${act.date}</div>
+                  </div>
+                  <button data-act-id="${act.id}" class="shrink-0 mt-3 px-3 py-1.5 rounded-full text-[12px] font-medium transition ${
+                    act.status === 'soldout'
+                      ? 'bg-[#f2f3f5] text-[#86909c] cursor-pointer'
+                      : 'bg-[#f2f3f5] text-[#4e5969] hover:bg-[#e5e6eb] active:scale-95'
+                  }">${act.btnText}</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCardBenefits() {
+      const card = state.cards[state.cardIdx];
+      return `
+        <div class="page-fade card-benefits-bg min-h-full pb-10">
+          <!-- Fictional Card Carousel -->
+          <div class="px-4 pt-5 pb-3 relative flex items-center justify-center">
+            <button id="prevCard" class="absolute left-1.5 z-20 w-8 h-8 rounded-full flex items-center justify-center text-[#c9cdd4] hover:text-[#4e5969] transition" title="上一张卡">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+
+            <div class="w-[88%] max-w-[330px] aspect-[1.586/1] rounded-2xl ${card.styleClass} text-white p-5 relative overflow-hidden flex flex-col justify-between transition-all duration-300">
+              <!-- Subtle decorative concentric arcs -->
+              <svg class="absolute -right-8 -top-10 w-52 h-52 opacity-10 pointer-events-none" viewBox="0 0 200 200" fill="none" stroke="white" stroke-width="1.5">
+                <circle cx="100" cy="100" r="80"/><circle cx="100" cy="100" r="64"/><circle cx="100" cy="100" r="48"/><circle cx="100" cy="100" r="32"/>
+              </svg>
+
+              <div class="flex items-start justify-between relative z-10">
+                <div>
+                  <div class="text-[11px] uppercase tracking-[0.2em] text-amber-200/90 font-semibold">${card.tag}</div>
+                  <div class="text-[17px] font-bold tracking-wide mt-0.5">AURELIA BANK</div>
+                </div>
+                <div class="px-2 py-0.5 rounded bg-white/15 border border-white/25 text-[10px] font-semibold tracking-wider">FICTIONAL</div>
+              </div>
+
+              <div class="flex items-center gap-3 relative z-10">
+                <div class="w-10 h-7 shrink-0 rounded-md bg-gradient-to-br from-[#e2e8f0] to-[#94a3b8] border border-white/40 relative overflow-hidden">
+                  <div class="absolute inset-x-0 top-1/2 h-[1px] bg-black/20"></div>
+                  <div class="absolute inset-y-0 left-1/3 w-[1px] bg-black/20"></div>
+                  <div class="absolute inset-y-0 right-1/3 w-[1px] bg-black/20"></div>
+                </div>
+                <div class="font-mono whitespace-nowrap text-white/90 ${card.id === 'demo-dark' ? 'text-[clamp(10px,3.1vw,13px)] tracking-[0.04em]' : 'text-[14px] tracking-[0.14em]'}">${card.masked}</div>
+              </div>
+
+              <div class="flex items-end justify-between relative z-10">
+                <div>
+                  <div class="text-[10px] text-white/60 uppercase tracking-widest">Cardholder</div>
+                  <div class="text-[13px] font-semibold tracking-wider mt-0.5">${card.holder}</div>
+                </div>
+                <div class="text-right">
+                  <div class="text-[9.5px] text-white/60 uppercase tracking-widest">Since</div>
+                  <div class="text-[13px] font-semibold">${card.since}</div>
+                </div>
+              </div>
+            </div>
+
+            <button id="nextCard" class="absolute right-1.5 z-20 w-8 h-8 rounded-full flex items-center justify-center text-[#c9cdd4] hover:text-[#4e5969] transition" title="下一张卡">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+
+          <!-- Card Title & Link -->
+          <div class="px-5 mt-2 flex items-center justify-between">
+            <div class="text-[16px] font-bold text-[#1f2329] truncate pr-2">${card.name}（${card.tail}）</div>
+            <button data-grid-action="go_records" class="shrink-0 text-[13px] font-medium text-[#b58b63] inline-flex items-center gap-0.5 hover:opacity-80">
+              权益记录
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+
+          <!-- 5x2 Circular Benefits Grid -->
+          <div class="px-3 mt-6 grid grid-cols-5 gap-y-5">
+            ${state.benefits.map(b => `
+              <button data-benefit-id="${b.id}" class="flex flex-col items-center gap-2 relative active:scale-95 transition">
+                <div class="relative">
+                  ${b.isAll ? `
+                    <div class="w-11 h-11 rounded-full flex items-center justify-center">
+                      <svg class="w-7 h-7 text-[#b88a63]" viewBox="0 0 24 24" fill="currentColor">
+                        <rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/>
+                        <rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5" transform="rotate(45 17.25 6.75)"/>
+                        <rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/>
+                        <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/>
+                      </svg>
+                    </div>
+                  ` : `
+                    <div class="w-11 h-11 rounded-full ${b.active ? 'benefit-circle-gold' : 'benefit-circle-gray'} flex items-center justify-center text-white">
+                      ${b.id === 'self'
+                        ? `<svg class="w-5.5 h-5.5" viewBox="0 0 24 24" fill="currentColor"><path d="M6 3h12l4 6-10 12L2 9l4-6z"/></svg>`
+                        : `<svg class="w-5.5 h-5.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 10a6 6 0 0 0 12 0"/><path d="M6 10h12"/></svg>`
+                      }
+                    </div>
+                  `}
+                  ${b.count !== null && b.count > 0 ? `
+                    <span class="absolute -top-1 -right-2 min-w-[20px] h-[18px] px-1 rounded-full bg-[#e12d39] text-white text-[10.5px] font-semibold flex items-center justify-center border border-white shadow-sm">${b.count}</span>
+                  ` : ''}
+                </div>
+                <span class="text-[11.5px] text-[#1f2329] truncate max-w-[66px]">${b.label}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- More Privileges Outlined Button -->
+          <div class="mt-9 flex justify-center">
+            <button id="btnMorePriv" class="px-10 py-2.5 rounded-lg border border-[#c9a985] text-[#b58b63] text-[14px] font-medium bg-white/70 hover:bg-[#fffaf2] active:scale-95 transition">
+              更多特权
+            </button>
+          </div>
+          <p class="text-center text-[11px] text-[#86909c] mt-4">点击任意权益图标可查看详情并模拟核销（虚构数据）</p>
+        </div>
+      `;
+    }
+
+    function renderRecords() {
+      return `
+        <div class="page-fade px-3.5 py-4 space-y-3.5">
+          <!-- Group 1: 获奖记录 -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-black/[0.03]">
+            <h2 class="text-[17px] font-bold text-[#1f2329] mb-4">获奖记录</h2>
+            <div class="grid grid-cols-4 gap-y-3">
+              ${[
+                { key: 'lottery', label: '抽奖记录', icon: icons.recordBox() },
+                { key: 'awards', label: '获奖记录', icon: icons.giftSearch() },
+                { key: 'exchange', label: '兑换记录', icon: icons.exchange() },
+                { key: 'logistics', label: '物流信息', icon: icons.truck() }
+              ].map(item => `
+                <button data-record-key="${item.key}" data-record-title="${item.label}" class="flex flex-col items-center gap-2 py-1 rounded-xl hover:bg-gray-50 active:scale-95 transition">
+                  ${item.icon}
+                  <span class="text-[12px] text-[#1f2329]">${item.label}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Group 2: 权益流水记录 -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-black/[0.03]">
+            <h2 class="text-[17px] font-bold text-[#1f2329] mb-4">权益流水记录</h2>
+            <div class="grid grid-cols-4 gap-y-3">
+              ${[
+                { key: 'installmentCoupon', label: '分期券使用记录', icon: icons.ticket() },
+                { key: 'serviceUsage', label: '服务类使用记录', icon: icons.docSearch() }
+              ].map(item => `
+                <button data-record-key="${item.key}" data-record-title="${item.label}" class="flex flex-col items-center gap-2 py-1 rounded-xl hover:bg-gray-50 active:scale-95 transition">
+                  ${item.icon}
+                  <span class="text-[12px] text-[#1f2329] text-center leading-tight px-0.5">${item.label}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Group 3: 订购记录 -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-black/[0.03]">
+            <h2 class="text-[17px] font-bold text-[#1f2329] mb-4">订购记录</h2>
+            <div class="grid grid-cols-4 gap-y-3">
+              <button data-record-key="orders" data-record-title="订购服务" class="flex flex-col items-center gap-2 py-1 rounded-xl hover:bg-gray-50 active:scale-95 transition">
+                ${icons.bag()}
+                <span class="text-[12px] text-[#1f2329]">订购服务</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="px-2 pt-2 text-[11.5px] text-[#86909c] leading-relaxed">
+            提示：本页所有记录均为本地内存中的虚构数据。你在“卡权益”中模拟核销后，会自动新增一条记录到“服务类使用记录”。
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const meta = viewMeta[state.view];
+      document.getElementById('headerTitle').textContent = meta.title;
+      document.getElementById('headerDomain').textContent = meta.domain;
+
+      const content = document.getElementById('appContent');
+      if (state.view === 'home') content.innerHTML = renderHome();
+      if (state.view === 'benefits') content.innerHTML = renderBenefits();
+      if (state.view === 'card') content.innerHTML = renderCardBenefits();
+      if (state.view === 'records') content.innerHTML = renderRecords();
+
+      // Update active nav tab
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.nav === state.view;
+        btn.classList.toggle('text-[#e12d39]', active);
+        btn.classList.toggle('bg-red-50/70', active);
+        btn.classList.toggle('text-[#6b7280]', !active);
+      });
+
+      // Back/forward arrows
+      document.getElementById('btnBack').disabled = state.historyIdx <= 0;
+      document.getElementById('btnForward').disabled = state.historyIdx >= state.history.length - 1;
+
+      bindViewEvents();
+    }
+
+    function bindViewEvents() {
+      // Hero dots
+      document.querySelectorAll('[data-hero-dot]').forEach(dot => {
+        dot.addEventListener('click', () => {
+          state.heroIdx = Number(dot.dataset.heroDot);
+          render();
+        });
+      });
+
+      const heroCta = document.getElementById('heroCta');
+      if (heroCta) {
+        heroCta.addEventListener('click', () => navigate('benefits'));
+      }
+
+      // Grid & quick actions
+      document.querySelectorAll('[data-grid-action]').forEach(btn => {
+        btn.addEventListener('click', () => handleAction(btn.dataset.gridAction, btn.dataset.label));
+      });
+      document.querySelectorAll('[data-action]').forEach(btn => {
+        btn.addEventListener('click', () => handleAction(btn.dataset.action, btn.textContent.trim()));
+      });
+
+      // Activity buttons
+      document.querySelectorAll('[data-act-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const act = state.activities.find(a => a.id === btn.dataset.actId);
+          if (!act) return;
+          if (act.status === 'soldout') {
+            showToast('该活动当前状态为“已抢光”');
+            return;
+          }
+          openModal(act.title, `
+            <div class="rounded-xl p-3.5 bg-gradient-to-br ${act.theme} text-white mb-4">
+              <div class="text-[16px] font-bold">${act.iconText}</div>
+              <div class="text-[12px] opacity-90 mt-1">活动时间：${act.date}</div>
+            </div>
+            <p class="text-[#1f2329]">${act.detail}</p>
+            <button id="claimActBtn" class="mt-5 w-full py-2.5 rounded-full bg-[#e12d39] text-white font-semibold hover:bg-red-700 transition">模拟参与</button>
+          `);
+          document.getElementById('claimActBtn').addEventListener('click', () => {
+            closeModal();
+            showToast('已完成模拟参与（未产生真实交易）');
+          });
+        });
+      });
+
+      // Card Carousel
+      const prevCard = document.getElementById('prevCard');
+      const nextCard = document.getElementById('nextCard');
+      if (prevCard && nextCard) {
+        prevCard.addEventListener('click', () => {
+          state.cardIdx = (state.cardIdx - 1 + state.cards.length) % state.cards.length;
+          render();
+        });
+        nextCard.addEventListener('click', () => {
+          state.cardIdx = (state.cardIdx + 1) % state.cards.length;
+          render();
+        });
+      }
+
+      // Benefit Circles
+      document.querySelectorAll('[data-benefit-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const b = state.benefits.find(x => x.id === btn.dataset.benefitId);
+          if (!b) return;
+          const canUse = b.count !== null && b.count > 0;
+          openModal(b.label, `
+            <div class="space-y-3">
+              <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-100 text-amber-900">
+                <div class="font-semibold">${b.label} ${b.count !== null ? `· 剩余 ${b.count} 次` : ''}</div>
+                <div class="text-[12.5px] mt-1">${b.desc}</div>
+              </div>
+              <div class="text-[12px] text-[#86909c]">当前卡片：${state.cards[state.cardIdx].name}（${state.cards[state.cardIdx].tail}）</div>
+              ${canUse ? `
+                <button id="useBenefitBtn" class="mt-2 w-full py-2.5 rounded-full bg-[#b58b63] text-white font-semibold hover:opacity-90 transition">模拟核销 1 次</button>
+              ` : b.isAll ? `
+                <button id="viewAllBenefits" class="mt-2 w-full py-2.5 rounded-full bg-[#f2f3f5] text-[#1f2329] font-medium hover:bg-gray-200 transition">知道了</button>
+              ` : `
+                <button disabled class="mt-2 w-full py-2.5 rounded-full bg-gray-100 text-gray-400 font-medium cursor-not-allowed">暂无可用次数</button>
+              `}
+            </div>
+          `);
+          const useBtn = document.getElementById('useBenefitBtn');
+          if (useBtn) {
+            useBtn.addEventListener('click', () => {
+              b.count -= 1;
+              if (b.count === 0) b.active = false;
+              const now = new Date();
+              const stamp = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+              state.records.serviceUsage.unshift({
+                title: `${b.label}（模拟核销）`,
+                date: stamp,
+                status: '已核销',
+                amount: `剩余 ${b.count} 次`
+              });
+              closeModal();
+              render();
+              showToast(`已模拟核销“${b.label}”1 次，已写入权益记录`);
+            });
+          }
+          const viewAll = document.getElementById('viewAllBenefits');
+          if (viewAll) viewAll.addEventListener('click', closeModal);
+        });
+      });
+
+      const btnMorePriv = document.getElementById('btnMorePriv');
+      if (btnMorePriv) {
+        btnMorePriv.addEventListener('click', () => {
+          openModal('更多特权', `
+            <ul class="space-y-2.5 text-[13.5px]">
+              <li class="p-3 rounded-xl bg-gray-50 flex justify-between"><span>模拟生日双倍积分</span><span class="text-[#b58b63] font-medium">已开启</span></li>
+              <li class="p-3 rounded-xl bg-gray-50 flex justify-between"><span>模拟航班延误关怀</span><span class="text-[#86909c]">说明</span></li>
+              <li class="p-3 rounded-xl bg-gray-50 flex justify-between"><span>模拟海外消费返现</span><span class="text-[#86909c]">说明</span></li>
+            </ul>
+          `);
+        });
+      }
+
+      // Record Categories
+      document.querySelectorAll('[data-record-key]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.recordKey;
+          const title = btn.dataset.recordTitle;
+          const list = state.records[key] || [];
+          openModal(title, list.length ? `
+            <div class="space-y-2.5">
+              ${list.map(r => `
+                <div class="p-3.5 rounded-xl bg-[#f7f8fa] border border-gray-100">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold text-[#1f2329] text-[14px]">${r.title}</span>
+                    <span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 shrink-0">${r.status}</span>
+                  </div>
+                  <div class="mt-2 flex items-center justify-between text-[12px] text-[#86909c]">
+                    <span>${r.date}</span>
+                    <span class="font-medium text-[#4e5969]">${r.amount}</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : `<div class="py-10 text-center text-[#86909c]">暂无记录</div>`);
+        });
+      });
+    }
+
+    function handleAction(act, label) {
+      switch (act) {
+        case 'go_home': return navigate('home');
+        case 'go_benefits': return navigate('benefits');
+        case 'go_card': return navigate('card');
+        case 'go_records': return navigate('records');
+        case 'bill':
+          return openModal('账单查询', `
+            <div class="text-center py-2">
+              <div class="text-[12px] text-[#86909c]">本期应还总额（虚构）</div>
+              <div class="text-[30px] font-bold text-[#1f2329] mt-1">¥ ${state.billAmount.toLocaleString('zh-CN', { minimumFractionDigits: 2 })}</div>
+              <div class="text-[12px] text-[#4e5969] mt-1">还款日：每月 25 日</div>
+            </div>
+            <div class="mt-4 p-3 rounded-xl bg-gray-50 flex justify-between text-[13px]">
+              <span>最低还款参考</span>
+              <span class="font-semibold">¥ ${(state.billAmount * 0.1).toFixed(2)}</span>
+            </div>
+            <button id="mockRepay" class="mt-4 w-full py-2.5 rounded-full bg-[#e12d39] text-white font-semibold hover:bg-red-700 transition">模拟还款 ¥500</button>
+          `);
+        case 'limit':
+          return openModal('我的额度', `
+            <div class="space-y-3">
+              <div class="p-4 rounded-2xl bg-gradient-to-br from-[#1e293b] to-[#334155] text-white">
+                <div class="text-[12px] opacity-80">固定虚构总额度</div>
+                <div class="text-[26px] font-bold mt-1">¥ ${state.creditLimit.toLocaleString()}</div>
+                <div class="mt-3 text-[12px] flex justify-between opacity-90">
+                  <span>可用额度：¥ ${state.availableLimit.toLocaleString()}</span>
+                  <span>已用：¥ ${state.billAmount.toLocaleString()}</span>
+                </div>
+                <div class="mt-2 h-1.5 rounded-full bg-white/20 overflow-hidden">
+                  <div class="h-full bg-amber-300" style="width:${(state.billAmount/state.creditLimit)*100}%"></div>
+                </div>
+              </div>
+              <p class="text-[12px] text-[#86909c]">以上为完全虚构的数据。</p>
+            </div>
+          `);
+        case 'points':
+          return openModal('我的积分', `
+            <div class="text-center py-3">
+              <div class="text-[12px] text-[#86909c]">当前可用积分</div>
+              <div class="text-[32px] font-bold text-[#e12d39] mt-1">${state.points.toLocaleString()}</div>
+              <p class="text-[12px] text-[#4e5969] mt-2">积分可在权益中心体验模拟兑换流程。</p>
+            </div>
+          `);
+        case 'installment':
+          return openModal('分期费率参考', `
+            <div class="space-y-2.5">
+              <div class="p-3 rounded-xl bg-amber-50 border border-amber-100 text-amber-900 text-[13px]">
+                当前客户标签：<strong>${state.tier}</strong>（模拟 <strong>${state.installmentDiscount}</strong>）
+              </div>
+              <div class="p-3 rounded-xl bg-gray-50 flex justify-between text-[13px]"><span>3 期</span><span class="font-semibold">¥ ${(state.billAmount/3).toFixed(2)} / 期</span></div>
+              <div class="p-3 rounded-xl bg-gray-50 flex justify-between text-[13px]"><span>6 期</span><span class="font-semibold">¥ ${(state.billAmount/6).toFixed(2)} / 期</span></div>
+              <div class="p-3 rounded-xl bg-gray-50 flex justify-between text-[13px]"><span>12 期</span><span class="font-semibold">¥ ${(state.billAmount/12).toFixed(2)} / 期</span></div>
+            </div>
+          `);
+        case 'notice':
+          return openModal('公告', `
+            <p>本页面是用于 UI 结构与前端交互展示的<strong>完全虚构原型</strong>，不属于任何真实银行或金融机构，不包含任何真实账户、卡号、支付或信贷服务。</p>
+          `);
+        case 'tier_info':
+          return openModal('客户等级', `<p>当前展示为虚构客户标签 <strong>${state.tier}</strong>，仅用于体现徽章样式与交互弹窗。</p>`);
+        case 'download':
+          return showToast('提示：此入口仅作界面跳转示例');
+        default:
+          return showToast(`“${label || '该功能'}”为 原型功能入口`);
+      }
+    }
+
+    // Delegate click for modal dynamic repay button
+    document.getElementById('modalBody').addEventListener('click', (e) => {
+      if (e.target.id === 'mockRepay') {
+        const pay = Math.min(500, state.billAmount);
+        if (pay <= 0) {
+          showToast('虚构账单已结清');
+          return;
+        }
+        state.billAmount = Number((state.billAmount - pay).toFixed(2));
+        state.availableLimit = Number((state.creditLimit - state.billAmount).toFixed(2));
+        closeModal();
+        showToast(`已模拟还款 ¥${pay.toFixed(2)}，虚构账单已更新`);
+      }
+    });
+
+    // Global Chrome Events
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => navigate(btn.dataset.nav));
+    });
+    document.getElementById('btnBack').addEventListener('click', () => {
+      if (state.historyIdx > 0) {
+        state.historyIdx -= 1;
+        state.view = state.history[state.historyIdx];
+        render();
+      }
+    });
+    document.getElementById('btnForward').addEventListener('click', () => {
+      if (state.historyIdx < state.history.length - 1) {
+        state.historyIdx += 1;
+        state.view = state.history[state.historyIdx];
+        render();
+      }
+    });
+    document.getElementById('btnClose').addEventListener('click', () => navigate('home'));
+    document.getElementById('btnMore').addEventListener('click', () => {
+      openModal('关于此原型', `
+        <div class="space-y-2.5 text-[13.5px]">
+          <p>这是一个基于 <strong>Aurelia Bank</strong> 虚构品牌制作的信用卡权益前端原型。</p>
+          <p class="text-[#86909c]">所有姓名、卡号、域名、额度和活动数据均为虚构占位内容，仅用于 UI 布局和交互原型体验。</p>
+        </div>
+      `);
+    });
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    document.getElementById('modalOverlay').addEventListener('click', (e) => {
+      if (e.target.id === 'modalOverlay') closeModal();
+    });
+
+    // Subtle auto-advance hero banner on home view
+    setInterval(() => {
+      if (state.view === 'home' && document.getElementById('modalOverlay').classList.contains('hidden')) {
+        state.heroIdx = (state.heroIdx + 1) % heroSlides.length;
+        render();
+      }
+    }, 5500);
+
+    // Initial render
+    render();
+  </script>
+</body>
+</html>
